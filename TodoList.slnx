@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="TodoList.API/TodoList.API.csproj" />
+  <Project Path="TodoList.BL/TodoList.BL.csproj" />
+  <Project Path="TodoList.DL/TodoList.DL.csproj" />
+  <Project Path="TodoList.Model/TodoList.Model.csproj" />
+</Solution>
