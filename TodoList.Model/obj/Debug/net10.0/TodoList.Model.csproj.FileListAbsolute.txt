@@ -9,3 +9,4 @@ C:\Users\LENOVO\Desktop\TodoList\TodoList.Model\obj\Debug\net10.0\TodoList.Model
 C:\Users\LENOVO\Desktop\TodoList\TodoList.Model\obj\Debug\net10.0\refint\TodoList.Model.dll
 C:\Users\LENOVO\Desktop\TodoList\TodoList.Model\obj\Debug\net10.0\TodoList.Model.pdb
 C:\Users\LENOVO\Desktop\TodoList\TodoList.Model\obj\Debug\net10.0\ref\TodoList.Model.dll
+C:\Users\LENOVO\Desktop\TodoList\TodoList.Model\obj\Debug\net10.0\TodoList.Model.sourcelink.json

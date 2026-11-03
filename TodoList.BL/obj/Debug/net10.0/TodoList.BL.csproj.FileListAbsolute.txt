@@ -15,3 +15,4 @@ C:\Users\LENOVO\Desktop\TodoList\TodoList.BL\obj\Debug\net10.0\TodoList.BL.dll
 C:\Users\LENOVO\Desktop\TodoList\TodoList.BL\obj\Debug\net10.0\refint\TodoList.BL.dll
 C:\Users\LENOVO\Desktop\TodoList\TodoList.BL\obj\Debug\net10.0\TodoList.BL.pdb
 C:\Users\LENOVO\Desktop\TodoList\TodoList.BL\obj\Debug\net10.0\ref\TodoList.BL.dll
+C:\Users\LENOVO\Desktop\TodoList\TodoList.BL\obj\Debug\net10.0\TodoList.BL.sourcelink.json

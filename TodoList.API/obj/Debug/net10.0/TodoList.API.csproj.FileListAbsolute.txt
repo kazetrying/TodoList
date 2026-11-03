@@ -39,3 +39,4 @@ C:\Users\LENOVO\Desktop\TodoList\TodoList.API\obj\Debug\net10.0\refint\TodoList.
 C:\Users\LENOVO\Desktop\TodoList\TodoList.API\obj\Debug\net10.0\TodoList.API.pdb
 C:\Users\LENOVO\Desktop\TodoList\TodoList.API\obj\Debug\net10.0\TodoList.API.genruntimeconfig.cache
 C:\Users\LENOVO\Desktop\TodoList\TodoList.API\obj\Debug\net10.0\ref\TodoList.API.dll
+C:\Users\LENOVO\Desktop\TodoList\TodoList.API\obj\Debug\net10.0\TodoList.API.sourcelink.json

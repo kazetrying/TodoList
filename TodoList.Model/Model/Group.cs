@@ -15,7 +15,9 @@ namespace TodoList.Model.Model
         public string GroupName { get; set; }
         private DateTime _createdDate;
         private string _createdBy;
+        [Column]
         public DateTime CreatedDate { get => _createdDate; set => _createdDate = value; }
+        [Column]
         public string CreatedBy { get => _createdBy; set => _createdBy = value; }
         public string GetTableName() => "`group`";
     public void SetPrimaryKey(int id) => GroupId = id;

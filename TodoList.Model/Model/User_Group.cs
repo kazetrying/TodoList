@@ -8,13 +8,15 @@ namespace TodoList.Model.Model
 {
     public class User_Group : IBaseModel, ICreatedInfor
     {
-        [ForeignKey("User")]
+        [Column]
         public int UserId { get; set; }
-        [ForeignKey("Group")]
+        [Column]
         public int GroupId { get; set; }
         private DateTime _createdDate;
         private string _createdBy;
+        [Column]
         public DateTime CreatedDate { get => _createdDate; set => _createdDate = value; }
+        [Column]
         public string CreatedBy { get => _createdBy; set => _createdBy = value; }
         public string GetTableName() => "user_group";
     public void SetPrimaryKey(int id) { } // bảng này không có khóa tự tăng
