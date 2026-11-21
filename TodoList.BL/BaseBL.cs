@@ -17,6 +17,14 @@ namespace TodoList.BL
         {
             _dl = dl;
         }
+
+        public async Task<IEnumerable<T>> GetAll<T>() where T : IBaseModel, new()
+        {
+            var sql = $"SELECT * FROM {new T().GetTableName()}";
+            using var conn = _dl.GetConnection("");
+            return await _dl.QueryAsync<T>(sql, null, conn);
+        }
+
         public async Task<T> InsertOne<T>(T model) where T : IBaseModel
         {
             if(model is ICreatedInfor created) created.CreatedDate = DateTime.Now;

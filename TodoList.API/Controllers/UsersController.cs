@@ -23,6 +23,12 @@ namespace TodoList.API.Controllers
             var result = await _bl.InsertOne(user);
             return Ok(result);
         }
+        [HttpGet]
+        public async Task<IActionResult> GetAll()
+        {
+            var result = await _bl.GetAll<User>();
+            return Ok(result);
+        }
         
         
     }

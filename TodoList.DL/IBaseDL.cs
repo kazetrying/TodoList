@@ -10,6 +10,7 @@ namespace TodoList.DL
     {
         IDbConnection GetConnection(string connectionString);   
         Task<T> ExecuteScallarCommandText<T>(string commandText, IDictionary<string, object> param, IDbConnection? connection = null, IDbTransaction? transaction = null);
+       Task<IEnumerable<T>> QueryAsync<T>(string commandText, IDictionary<string, object>? param = null, IDbConnection? connection = null);
         
 }
 }

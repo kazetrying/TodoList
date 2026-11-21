@@ -9,5 +9,6 @@ namespace TodoList.BL
     public interface IBaseBL
     {
         Task<T> InsertOne<T>(T model) where T : IBaseModel;
+        Task<IEnumerable<T>> GetAll<T>() where T : IBaseModel, new();
     }
 }
