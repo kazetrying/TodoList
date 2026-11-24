@@ -6,6 +6,7 @@ using TodoList.DL;
 using TodoList.Model.Model;
 using System.Reflection;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.ComponentModel.DataAnnotations;
 
 namespace TodoList.BL
 {
@@ -51,6 +52,33 @@ namespace TodoList.BL
         return model;
             
         }
-        
+        public async Task<T?> GetById<T>(int id) where T : IBaseModel, new()
+        {
+    
+            var keyProp = typeof(T).GetProperties()
+            .FirstOrDefault(p => p.GetCustomAttribute<KeyAttribute>() != null)
+            ?? throw new InvalidOperationException("Model chưa có thuộc tính [Key]");
+
+    
+            var sql = $"SELECT * FROM {new T().GetTableName()} WHERE `{keyProp.Name}` = @Id";
+            var param = new Dictionary<string, object> { { "Id", id } };
+
+            using var conn = _dl.GetConnection("");
+            var list = await _dl.QueryAsync<T>(sql, param, conn);
+            return list.FirstOrDefault();
+        }
+        public async Task<bool> DeleteById<T>(int id) where T : IBaseModel, new()
+        {
+        var keyProp = typeof(T).GetProperties()
+            .FirstOrDefault(p => p.GetCustomAttribute<KeyAttribute>() != null)
+            ?? throw new InvalidOperationException("Model chưa có thuộc tính [Key]");
+
+        var sql = $"DELETE FROM {new T().GetTableName()} WHERE `{keyProp.Name}` = @Id";
+        var param = new Dictionary<string, object> { { "Id", id } };
+
+        using var conn = _dl.GetConnection("");
+        var rows = await _dl.ExecuteAsync(sql, param, conn);
+        return rows > 0;   
+        }
     }
 }

@@ -10,5 +10,8 @@ namespace TodoList.BL
     {
         Task<T> InsertOne<T>(T model) where T : IBaseModel;
         Task<IEnumerable<T>> GetAll<T>() where T : IBaseModel, new();
+
+        Task<T?> GetById<T>(int id) where T : IBaseModel, new();
+        Task<bool> DeleteById<T>(int id) where T : IBaseModel, new();
     }
 }

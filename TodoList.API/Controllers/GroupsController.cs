@@ -31,5 +31,19 @@ namespace TodoList.API.Controllers
             var result = await _bl.GetAll<Group>();
             return Ok(result);
         }
+        [HttpGet("{id}")]
+        public async Task<IActionResult> GetById(int id)
+        {
+            var result = await _bl.GetById<Group>(id);
+            if (result == null) return NotFound();
+            return Ok(result);
+        }
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var deleted = await _bl.DeleteById<Group>(id);
+            if (!deleted) return NotFound();
+            return NoContent();   
+        }
     }
 }

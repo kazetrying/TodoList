@@ -30,9 +30,15 @@ public class BaseDL : IBaseDL
         return await conn.ExecuteScalarAsync<T>(commandText, param, transaction);
     }
     public async Task<IEnumerable<T>> QueryAsync<T>(string commandText, IDictionary<string, object>? param = null, IDbConnection? connection = null)
-{
-    var conn = connection ?? throw new ArgumentNullException(nameof(connection));
-    if (conn.State != ConnectionState.Open) conn.Open();
-    return await conn.QueryAsync<T>(commandText, param);
-}
+    {
+        var conn = connection ?? throw new ArgumentNullException(nameof(connection));
+        if (conn.State != ConnectionState.Open) conn.Open();
+        return await conn.QueryAsync<T>(commandText, param);
+    }
+    public async Task<int> ExecuteAsync(string commandText, IDictionary<string, object>? param = null, IDbConnection? connection = null)
+    {
+        var conn = connection ?? throw new ArgumentNullException(nameof(connection));
+        if (conn.State != ConnectionState.Open) conn.Open();
+        return await conn.ExecuteAsync(commandText, param);
+    }
 }
