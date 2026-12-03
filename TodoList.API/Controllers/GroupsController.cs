@@ -52,10 +52,10 @@ namespace TodoList.API.Controllers
             if (!updated) return NotFound();
             return NoContent();
         }
-        [HttpGet("by-group/{groupId}")]
-        public async Task<IActionResult> GetByGroup(int groupId)
+        [HttpGet("by-user/{userId}")]
+        public async Task<IActionResult> GetByUser(int userId)
         {
-            var result = await _bl.GetTodosByGroup(groupId);
+            var result = await _bl.GetGroupsByUser(userId);
             return Ok(result);
         }
     }

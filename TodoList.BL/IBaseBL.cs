@@ -15,5 +15,6 @@ namespace TodoList.BL
         Task<bool> DeleteById<T>(int id) where T : IBaseModel, new();
         Task<bool> UpdateById<T>(int id, T model) where T : IBaseModel, new();
         Task<IEnumerable<Todo>> GetTodosByGroup(int groupId);
+        Task<IEnumerable<Group>> GetGroupsByUser(int userId);
     }
 }

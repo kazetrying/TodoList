@@ -82,40 +82,51 @@ namespace TodoList.BL
         }
         public async Task<bool> UpdateById<T>(int id, T model) where T : IBaseModel, new()
         {
-        if (model is IModifiedInfor modified) modified.ModifiedDate = DateTime.Now;
+            if (model is IModifiedInfor modified) modified.ModifiedDate = DateTime.Now;
 
-        var keyProp = typeof(T).GetProperties()
-            .FirstOrDefault(p => p.GetCustomAttribute<KeyAttribute>() != null)
-            ?? throw new InvalidOperationException("Model chưa có thuộc tính [Key]");
+            var keyProp = typeof(T).GetProperties()
+                .FirstOrDefault(p => p.GetCustomAttribute<KeyAttribute>() != null)
+                ?? throw new InvalidOperationException("Model chưa có thuộc tính [Key]");
 
-        var skip = new[] { "CreatedDate", "CreatedBy" };   // không cho sửa
-        var sets = new List<string>();
-        var param = new Dictionary<string, object>();
+            var skip = new[] { "CreatedDate", "CreatedBy" };   // không cho sửa
+            var sets = new List<string>();
+            var param = new Dictionary<string, object>();
 
-        foreach (var prop in typeof(T).GetProperties())
+            foreach (var prop in typeof(T).GetProperties())
             {
-            if (prop.GetCustomAttribute<ColumnAttribute>() == null) continue;
-            if (skip.Contains(prop.Name)) continue;
+                if (prop.GetCustomAttribute<ColumnAttribute>() == null) continue;
+                if (skip.Contains(prop.Name)) continue;
 
-            sets.Add($"`{prop.Name}` = @{prop.Name}");
-            param.Add(prop.Name, prop.GetValue(model) ?? DBNull.Value);
+                sets.Add($"`{prop.Name}` = @{prop.Name}");
+                param.Add(prop.Name, prop.GetValue(model) ?? DBNull.Value);
             }
 
-        param.Add("KeyId", id);
+            param.Add("KeyId", id);
 
-        var sql = $"UPDATE {model.GetTableName()} SET {string.Join(", ", sets)} WHERE `{keyProp.Name}` = @KeyId";
+            var sql = $"UPDATE {model.GetTableName()} SET {string.Join(", ", sets)} WHERE `{keyProp.Name}` = @KeyId";
 
-        using var conn = _dl.GetConnection("");
-        var rows = await _dl.ExecuteAsync(sql, param, conn);
-        return rows > 0;
+            using var conn = _dl.GetConnection("");
+            var rows = await _dl.ExecuteAsync(sql, param, conn);
+            return rows > 0;
         }
         public async Task<IEnumerable<Todo>> GetTodosByGroup(int groupId)
         {
-        var sql = "SELECT * FROM todo WHERE GroupId = @GroupId";
-        var param = new Dictionary<string, object> { { "GroupId", groupId } };
+            var sql = "SELECT * FROM todo WHERE GroupId = @GroupId";
+            var param = new Dictionary<string, object> { { "GroupId", groupId } };
 
-        using var conn = _dl.GetConnection("");
-        return await _dl.QueryAsync<Todo>(sql, param, conn);
+            using var conn = _dl.GetConnection("");
+            return await _dl.QueryAsync<Todo>(sql, param, conn);
+        }
+        public async Task<IEnumerable<Group>> GetGroupsByUser(int userId)
+        {
+            var sql = @"SELECT g.*
+                        FROM `group` g
+                        JOIN user_group ug ON ug.GroupId = g.GroupId
+                        WHERE ug.UserId = @UserId";
+            var param = new Dictionary<string, object> { { "UserId", userId } };
+
+            using var conn = _dl.GetConnection("");
+            return await _dl.QueryAsync<Group>(sql, param, conn);
         }
     }
 }
