@@ -109,5 +109,13 @@ namespace TodoList.BL
         var rows = await _dl.ExecuteAsync(sql, param, conn);
         return rows > 0;
         }
+        public async Task<IEnumerable<Todo>> GetTodosByGroup(int groupId)
+        {
+        var sql = "SELECT * FROM todo WHERE GroupId = @GroupId";
+        var param = new Dictionary<string, object> { { "GroupId", groupId } };
+
+        using var conn = _dl.GetConnection("");
+        return await _dl.QueryAsync<Todo>(sql, param, conn);
+        }
     }
 }
