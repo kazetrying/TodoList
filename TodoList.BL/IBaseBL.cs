@@ -13,5 +13,6 @@ namespace TodoList.BL
 
         Task<T?> GetById<T>(int id) where T : IBaseModel, new();
         Task<bool> DeleteById<T>(int id) where T : IBaseModel, new();
+        Task<bool> UpdateById<T>(int id, T model) where T : IBaseModel, new();
     }
 }

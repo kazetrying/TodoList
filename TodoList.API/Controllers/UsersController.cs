@@ -43,5 +43,12 @@ namespace TodoList.API.Controllers
             if (!deleted) return NotFound();
             return NoContent();   
         }
+        [HttpPut("{id}")]
+        public async Task<IActionResult> Update(int id, User user)
+        {
+            var updated = await _bl.UpdateById(id, user);
+            if (!updated) return NotFound();
+            return NoContent();
+        }
     }
 }

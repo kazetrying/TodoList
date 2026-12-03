@@ -69,16 +69,45 @@ namespace TodoList.BL
         }
         public async Task<bool> DeleteById<T>(int id) where T : IBaseModel, new()
         {
+            var keyProp = typeof(T).GetProperties()
+                .FirstOrDefault(p => p.GetCustomAttribute<KeyAttribute>() != null)
+                ?? throw new InvalidOperationException("Model chưa có thuộc tính [Key]");
+
+            var sql = $"DELETE FROM {new T().GetTableName()} WHERE `{keyProp.Name}` = @Id";
+            var param = new Dictionary<string, object> { { "Id", id } };
+
+            using var conn = _dl.GetConnection("");
+            var rows = await _dl.ExecuteAsync(sql, param, conn);
+            return rows > 0;   
+        }
+        public async Task<bool> UpdateById<T>(int id, T model) where T : IBaseModel, new()
+        {
+        if (model is IModifiedInfor modified) modified.ModifiedDate = DateTime.Now;
+
         var keyProp = typeof(T).GetProperties()
             .FirstOrDefault(p => p.GetCustomAttribute<KeyAttribute>() != null)
             ?? throw new InvalidOperationException("Model chưa có thuộc tính [Key]");
 
-        var sql = $"DELETE FROM {new T().GetTableName()} WHERE `{keyProp.Name}` = @Id";
-        var param = new Dictionary<string, object> { { "Id", id } };
+        var skip = new[] { "CreatedDate", "CreatedBy" };   // không cho sửa
+        var sets = new List<string>();
+        var param = new Dictionary<string, object>();
+
+        foreach (var prop in typeof(T).GetProperties())
+            {
+            if (prop.GetCustomAttribute<ColumnAttribute>() == null) continue;
+            if (skip.Contains(prop.Name)) continue;
+
+            sets.Add($"`{prop.Name}` = @{prop.Name}");
+            param.Add(prop.Name, prop.GetValue(model) ?? DBNull.Value);
+            }
+
+        param.Add("KeyId", id);
+
+        var sql = $"UPDATE {model.GetTableName()} SET {string.Join(", ", sets)} WHERE `{keyProp.Name}` = @KeyId";
 
         using var conn = _dl.GetConnection("");
         var rows = await _dl.ExecuteAsync(sql, param, conn);
-        return rows > 0;   
+        return rows > 0;
         }
     }
 }

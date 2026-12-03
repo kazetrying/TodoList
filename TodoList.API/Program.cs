@@ -3,7 +3,10 @@ using TodoList.DL;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers();
+builder.Services.AddControllers(options =>
+{
+    options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
+});
 builder.Services.AddOpenApi();
 
 builder.Services.AddScoped<IBaseDL, BaseDL>();
