@@ -128,5 +128,16 @@ namespace TodoList.BL
             using var conn = _dl.GetConnection("");
             return await _dl.QueryAsync<Group>(sql, param, conn);
         }
+        public async Task<IEnumerable<User>> GetUsersByGroup(int groupId)
+        {
+            var sql = @"SELECT u.*
+                        FROM `user` u
+                        JOIN user_group ug ON ug.UserId = u.UserId
+                        WHERE ug.GroupId = @GroupId";
+            var param = new Dictionary<string, object> { { "GroupId", groupId } };
+
+            using var conn = _dl.GetConnection("");
+            return await _dl.QueryAsync<User>(sql, param, conn);
+        }
     }
 }
