@@ -56,5 +56,22 @@ namespace TodoList.API.Controllers
             var result = await _bl.GetUsersByGroup(groupId);
             return Ok(result);
         }
+        [HttpPost("register")]
+        public async Task<IActionResult> Register(User user)
+        {
+            var result = await _bl.Register(user);
+            if (result == null) return Conflict("Tên đăng nhập đã tồn tại");
+            result.Password = "";   // không trả mật khẩu ra ngoài
+            return Ok(result);
+        }
+        [HttpPost("login")]
+        public async Task<IActionResult> Login(LoginRequest request)
+        {
+            var user = await _bl.Login(request.UserName, request.Password);
+            if (user == null) return Unauthorized("Sai tên đăng nhập hoặc mật khẩu");
+
+            user.Password = "";   // không trả mật khẩu ra ngoài
+            return Ok(user);
+}
     }
 }

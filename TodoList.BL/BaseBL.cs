@@ -139,5 +139,34 @@ namespace TodoList.BL
             using var conn = _dl.GetConnection("");
             return await _dl.QueryAsync<User>(sql, param, conn);
         }
+        public async Task<User?> Register(User user)
+        {
+    // 1. Kiểm tra trùng userName
+            var sql = "SELECT * FROM `user` WHERE UserName = @UserName";
+            var param = new Dictionary<string, object> { { "UserName", user.UserName } };
+
+            using var conn = _dl.GetConnection("");
+            var existing = (await _dl.QueryAsync<User>(sql, param, conn)).FirstOrDefault();
+            if (existing != null) return null;   // đã tồn tại
+
+    // 2. Mã hóa mật khẩu
+            user.Password = BCrypt.Net.BCrypt.HashPassword(user.Password);
+
+    // 3. Lưu
+            return await InsertOne(user);
+        }
+        public async Task<User?> Login(string userName, string password)
+        {
+            var sql = "SELECT * FROM `user` WHERE UserName = @UserName";
+            var param = new Dictionary<string, object> { { "UserName", userName } };
+
+            using var conn = _dl.GetConnection("");
+            var user = (await _dl.QueryAsync<User>(sql, param, conn)).FirstOrDefault();
+
+            if (user == null) return null;                                   // không có user
+            if (!BCrypt.Net.BCrypt.Verify(password, user.Password)) return null;   // sai mật khẩu
+
+            return user;
+        }
     }
 }

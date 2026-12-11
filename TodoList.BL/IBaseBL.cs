@@ -17,5 +17,7 @@ namespace TodoList.BL
         Task<IEnumerable<Todo>> GetTodosByGroup(int groupId);
         Task<IEnumerable<Group>> GetGroupsByUser(int userId);
         Task<IEnumerable<User>> GetUsersByGroup(int groupId);
+        Task<User?> Register(User user);
+        Task<User?> Login(string userName, string password);
     }
 }
