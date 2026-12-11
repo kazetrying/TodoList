@@ -5,17 +5,22 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using TodoList.BL;
 using TodoList.Model.Model;
+using Microsoft.AspNetCore.Authorization;
+using TodoList.API.Services;
 
 namespace TodoList.API.Controllers
 {
+    [Authorize]
     [ApiController]
     [Route("api/[controller]")]
     public class UsersController : ControllerBase
     {
         private readonly IBaseBL _bl;
-        public UsersController(IBaseBL bl)
+        private readonly JwtService _jwt;
+        public UsersController(IBaseBL bl, JwtService jwt)
         {
             _bl = bl;
+            _jwt = jwt;
         }
         [HttpPost]
          public async Task<IActionResult> Insert(User user)
@@ -56,6 +61,7 @@ namespace TodoList.API.Controllers
             var result = await _bl.GetUsersByGroup(groupId);
             return Ok(result);
         }
+        [AllowAnonymous]
         [HttpPost("register")]
         public async Task<IActionResult> Register(User user)
         {
@@ -64,6 +70,7 @@ namespace TodoList.API.Controllers
             result.Password = "";   // không trả mật khẩu ra ngoài
             return Ok(result);
         }
+        [AllowAnonymous]
         [HttpPost("login")]
         public async Task<IActionResult> Login(LoginRequest request)
         {
@@ -71,7 +78,8 @@ namespace TodoList.API.Controllers
             if (user == null) return Unauthorized("Sai tên đăng nhập hoặc mật khẩu");
 
             user.Password = "";   // không trả mật khẩu ra ngoài
-            return Ok(user);
+            var token = _jwt.CreateToken(user);
+            return Ok(new { token, user });
 }
     }
 }

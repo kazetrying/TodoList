@@ -1,5 +1,9 @@
 using TodoList.BL;
 using TodoList.DL;
+using System.Text;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using TodoList.API.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -11,6 +15,24 @@ builder.Services.AddOpenApi();
 
 builder.Services.AddScoped<IBaseDL, BaseDL>();
 builder.Services.AddScoped<IBaseBL, BaseBL>();
+builder.Services.AddScoped<JwtService>();
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            ValidIssuer = builder.Configuration["Jwt:Issuer"],
+            ValidAudience = builder.Configuration["Jwt:Audience"],
+            IssuerSigningKey = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]!))
+        };
+    });
+builder.Services.AddAuthorization();
 
 DatabaseConstant.ConnectionString = builder.Configuration.GetConnectionString("MySql")!;
 
@@ -22,5 +44,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseAuthentication();
+app.UseAuthorization();
 app.MapControllers();
 app.Run();
