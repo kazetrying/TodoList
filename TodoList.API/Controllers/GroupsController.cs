@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security.Claims;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -58,6 +59,26 @@ namespace TodoList.API.Controllers
         public async Task<IActionResult> GetByUser(int userId)
         {
             var result = await _bl.GetGroupsByUser(userId);
+            return Ok(result);
+        }
+        [HttpGet("mine")]
+        public async Task<IActionResult> GetMine()
+        {
+            var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (userIdClaim == null) return Unauthorized();
+
+            var userId = int.Parse(userIdClaim);
+            var result = await _bl.GetGroupsByUser(userId);
+            return Ok(result);
+        }
+        [HttpPost("create")]
+        public async Task<IActionResult> Create(Group group)
+        {
+            var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var userName = User.FindFirstValue(ClaimTypes.Name);
+            if (userIdClaim == null || userName == null) return Unauthorized();
+
+            var result = await _bl.CreateGroupWithOwner(group, int.Parse(userIdClaim), userName);
             return Ok(result);
         }
     }

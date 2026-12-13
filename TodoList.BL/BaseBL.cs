@@ -7,6 +7,7 @@ using TodoList.Model.Model;
 using System.Reflection;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.ComponentModel.DataAnnotations;
+using System.Data;
 
 namespace TodoList.BL
 {
@@ -26,31 +27,37 @@ namespace TodoList.BL
             return await _dl.QueryAsync<T>(sql, null, conn);
         }
 
-        public async Task<T> InsertOne<T>(T model) where T : IBaseModel
+        public async Task<T> InsertOne<T>(T model, IDbConnection? connection = null, IDbTransaction? transaction = null) where T : IBaseModel
         {
-            if(model is ICreatedInfor created) created.CreatedDate = DateTime.Now;
-            if(model is IModifiedInfor modified) modified.ModifiedDate = DateTime.Now;
-
+            if (model is ICreatedInfor created) created.CreatedDate = DateTime.Now;
+            if (model is IModifiedInfor modified) modified.ModifiedDate = DateTime.Now;
 
             var columns = new List<string>();
             var param = new Dictionary<string, object>();
 
             foreach (var prop in model.GetType().GetProperties())
-        {
-            if (prop.GetCustomAttribute<ColumnAttribute>() == null) continue;
-            columns.Add(prop.Name);
-            param.Add(prop.Name, prop.GetValue(model) ?? DBNull.Value);
-        }
-         var cols = string.Join(", ", columns.Select(c => $"`{c}`"));
-        var pars = string.Join(", ", columns.Select(c => $"@{c}"));
-        var sql = $"INSERT INTO {model.GetTableName()} ({cols}) VALUES ({pars}); SELECT LAST_INSERT_ID();";
+            {
+                if (prop.GetCustomAttribute<ColumnAttribute>() == null) continue;
+                columns.Add(prop.Name);
+                param.Add(prop.Name, prop.GetValue(model) ?? DBNull.Value);
+            }
 
-        using var conn = _dl.GetConnection("");
-        var id = await _dl.ExecuteScallarCommandText<int>(sql, param, conn);
-        model.SetPrimaryKey(id);
+            var cols = string.Join(", ", columns.Select(c => $"`{c}`"));
+            var pars = string.Join(", ", columns.Select(c => $"@{c}"));
+            var sql = $"INSERT INTO {model.GetTableName()} ({cols}) VALUES ({pars}); SELECT LAST_INSERT_ID();";
 
-        return model;
-            
+            var conn = connection ?? _dl.GetConnection("");
+            try
+            {
+                var id = await _dl.ExecuteScallarCommandText<int>(sql, param, conn, transaction);
+                model.SetPrimaryKey(id);
+            }
+            finally
+            {
+                if (connection == null) conn.Dispose();   // chỉ đóng kết nối do chính hàm này tạo
+            }
+
+            return model;
         }
         public async Task<T?> GetById<T>(int id) where T : IBaseModel, new()
         {
@@ -167,6 +174,34 @@ namespace TodoList.BL
             if (!BCrypt.Net.BCrypt.Verify(password, user.Password)) return null;   // sai mật khẩu
 
             return user;
+        }
+        public async Task<Group> CreateGroupWithOwner(Group group, int userId, string userName)
+        {
+            group.CreatedBy = userName;   // lấy từ token, không tin client gửi
+
+            using var conn = _dl.GetConnection("");
+            conn.Open();
+            using var tran = conn.BeginTransaction();
+            try
+            {
+                await InsertOne(group, conn, tran);   // 1. tạo group, có group.GroupId
+
+                var userGroup = new User_Group
+            {
+                UserId = userId,
+                GroupId = group.GroupId,
+                CreatedBy = userName
+            };
+            await InsertOne(userGroup, conn, tran);   // 2. thêm người tạo vào group
+
+            tran.Commit();   // cả hai cùng thành công
+            return group;
+            }
+            catch
+            {
+                tran.Rollback();   // có lỗi thì hủy cả hai
+                throw;
+            }
         }
     }
 }
