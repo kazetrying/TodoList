@@ -148,6 +148,8 @@ namespace TodoList.BL
         }
         public async Task<User?> Register(User user)
         {
+
+            user.CreatedBy = user.UserName;
     // 1. Kiểm tra trùng userName
             var sql = "SELECT * FROM `user` WHERE UserName = @UserName";
             var param = new Dictionary<string, object> { { "UserName", user.UserName } };
